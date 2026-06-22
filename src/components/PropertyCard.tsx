@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Bed, Bath, IndianRupee, Heart, Sofa } from "lucide-react";
+import { MapPin, Bed, Bath, IndianRupee, Heart, Sofa, ShieldCheck } from "lucide-react";
 import { Property } from "@/lib/types";
 import { useSavedProperties } from "@/hooks/useSavedProperties";
 
@@ -13,7 +13,6 @@ interface PropertyCardProps {
 export default function PropertyCard({ property }: PropertyCardProps) {
   const { isSaved, toggle } = useSavedProperties();
   const saved = isSaved(property.id);
-
   const coverPhoto = property.photos[0] ?? null;
 
   return (
@@ -30,7 +29,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <span className="text-slate-400 text-sm">No photo</span>
+            <span className="text-slate-400 text-sm">No photo yet</span>
           </div>
         )}
 
@@ -49,6 +48,14 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               Coming Soon
             </span>
           )}
+        </div>
+
+        {/* Verified badge */}
+        <div className="absolute bottom-3 left-3">
+          <span className="flex items-center gap-1 rounded-full bg-emerald-600/90 backdrop-blur-sm px-2.5 py-1 text-xs font-semibold text-white">
+            <ShieldCheck className="h-3 w-3" />
+            Verified
+          </span>
         </div>
 
         {/* Save button */}
@@ -106,12 +113,10 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               </span>
               <span className="text-xs text-slate-500 ml-0.5">/mo</span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Deposit: ₹{property.deposit.toLocaleString("en-IN")}
-            </p>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">Zero brokerage</p>
           </div>
           <span className="text-xs font-medium text-blue-700 group-hover:underline">
-            View details
+            View details →
           </span>
         </div>
       </Link>

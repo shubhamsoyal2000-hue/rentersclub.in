@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Home, Shield, Eye, Heart } from "lucide-react";
+import { Home, ShieldCheck, Banknote, CalendarCheck } from "lucide-react";
 
 export default function Footer() {
   return (
@@ -16,8 +16,9 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-slate-400">
-              Find your next home without paying brokerage. Honest, transparent
-              rentals in Sushant Lok Phase 1, Gurgaon.
+              A verified rental discovery platform for Sushant Lok Phase 1, Gurgaon.
+              Every listing is personally visited and verified by our team.
+              Zero brokerage. ₹200 visit coordination fee — paid after your visit.
             </p>
           </div>
 
@@ -26,62 +27,39 @@ export default function Footer() {
               Quick Links
             </h3>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/" className="hover:text-white transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/properties"
-                  className="hover:text-white transition-colors"
-                >
-                  All Properties
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/properties?type=1BHK"
-                  className="hover:text-white transition-colors"
-                >
-                  1BHK Rentals
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/properties?type=2BHK"
-                  className="hover:text-white transition-colors"
-                >
-                  2BHK Rentals
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/properties?type=3BHK"
-                  className="hover:text-white transition-colors"
-                >
-                  3BHK Rentals
-                </Link>
-              </li>
+              {[
+                { label: "Home", href: "/" },
+                { label: "All Properties", href: "/properties" },
+                { label: "1BHK Rentals", href: "/properties?type=1BHK" },
+                { label: "2BHK Rentals", href: "/properties?type=2BHK" },
+                { label: "3BHK Rentals", href: "/properties?type=3BHK" },
+                { label: "Enter Property Code", href: "/#property-code" },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-white transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           <div>
             <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">
-              Our Values
+              Our Promise
             </h3>
             <ul className="space-y-3 text-sm">
-              <li className="flex items-center gap-2">
-                <Heart className="h-4 w-4 text-blue-400 shrink-0" />
-                <span>Honesty in every listing</span>
+              <li className="flex items-start gap-2">
+                <ShieldCheck className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+                <span>Every property personally verified before listing</span>
               </li>
-              <li className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-blue-400 shrink-0" />
-                <span>Trust through verification</span>
+              <li className="flex items-start gap-2">
+                <Banknote className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+                <span>Zero brokerage charged from renters</span>
               </li>
-              <li className="flex items-center gap-2">
-                <Eye className="h-4 w-4 text-blue-400 shrink-0" />
-                <span>Full transparency, no hidden costs</span>
+              <li className="flex items-start gap-2">
+                <CalendarCheck className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
+                <span>₹200 visit fee — paid after visit, refundable if listing is inaccurate</span>
               </li>
             </ul>
           </div>

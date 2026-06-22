@@ -28,10 +28,13 @@ export default function Navbar() {
               Properties
             </Link>
             <Link
-              href="/properties"
-              className="btn-primary text-xs px-4 py-2"
+              href="/#property-code"
+              className="text-sm font-medium text-slate-600 hover:text-blue-700 transition-colors"
             >
-              Find a Home
+              Enter Code
+            </Link>
+            <Link href="/properties" className="btn-primary text-xs px-4 py-2">
+              Browse Properties
             </Link>
           </nav>
 
@@ -55,11 +58,18 @@ export default function Navbar() {
                 Properties
               </Link>
               <Link
+                href="/#property-code"
+                className="text-sm font-medium text-slate-600 py-1"
+                onClick={() => setOpen(false)}
+              >
+                Enter Property Code
+              </Link>
+              <Link
                 href="/properties"
                 className="btn-primary w-full text-center text-sm"
                 onClick={() => setOpen(false)}
               >
-                Find a Home
+                Browse Properties
               </Link>
             </nav>
           </div>

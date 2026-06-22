@@ -7,7 +7,17 @@ import PhotoGallery from "@/components/PhotoGallery";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import SaveButton from "@/components/SaveButton";
 import { Property } from "@/lib/types";
-import { MapPin, IndianRupee, CheckCircle, ArrowLeft, Hash } from "lucide-react";
+import {
+  MapPin,
+  IndianRupee,
+  CheckCircle,
+  ArrowLeft,
+  ShieldCheck,
+  AlertCircle,
+  Bed,
+  Bath,
+  Sofa,
+} from "lucide-react";
 import type { Metadata } from "next";
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919999999999";
@@ -37,7 +47,7 @@ export async function generateMetadata({
 
   return {
     title: `${property.title} — ${property.property_type} in ${property.approximate_location}`,
-    description: `${property.property_type} for rent at ₹${property.rent.toLocaleString("en-IN")}/mo. ${property.furnishing_status}. ${property.approximate_location}. Zero brokerage.`,
+    description: `${property.property_type} for rent at ₹${property.rent.toLocaleString("en-IN")}/mo. ${property.furnishing_status}. ${property.approximate_location}. Zero brokerage. Personally verified by Renters Club.`,
     openGraph: {
       title: property.title,
       description: `₹${property.rent.toLocaleString("en-IN")}/mo · ${property.furnishing_status} · ${property.approximate_location}`,
@@ -58,22 +68,13 @@ export default async function PropertyDetailPage({
 
   const photos = property.photos ?? [];
 
-  const details = [
-    { label: "Property Type", value: property.property_type },
-    {
-      label: "Bedrooms",
-      value: `${property.bedrooms} Bedroom${property.bedrooms !== 1 ? "s" : ""}`,
-    },
-    {
-      label: "Bathrooms",
-      value: `${property.bathrooms} Bathroom${property.bathrooms !== 1 ? "s" : ""}`,
-    },
-    { label: "Furnishing", value: property.furnishing_status },
-    {
-      label: "Availability",
-      value: property.is_rented ? "Rented" : property.availability,
-    },
-    ...(property.landmark ? [{ label: "Landmark", value: property.landmark }] : []),
+  const verificationChecklist = [
+    "Rent and deposit verified with owner",
+    "Photos taken by Renters Club team",
+    "Furnishing status checked in person",
+    "Amenities confirmed on site",
+    "Building and floor condition assessed",
+    "Availability confirmed before listing",
   ];
 
   return (
@@ -90,17 +91,37 @@ export default async function PropertyDetailPage({
           </Link>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {/* Left column */}
+            {/* ── LEFT COLUMN ──────────────────────────────────────── */}
             <div className="lg:col-span-2 space-y-5">
+
+              {/* Photo gallery */}
               <PhotoGallery photos={photos} title={property.title} />
 
-              {/* Details */}
+              {/* Property details */}
               <div className="card p-5">
                 <h2 className="mb-4 font-semibold text-slate-900">
                   Property Details
                 </h2>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                  {details.map((d) => (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {[
+                    { label: "Property Type", value: property.property_type },
+                    {
+                      label: "Bedrooms",
+                      value: `${property.bedrooms} Bedroom${property.bedrooms !== 1 ? "s" : ""}`,
+                    },
+                    {
+                      label: "Bathrooms",
+                      value: `${property.bathrooms} Bathroom${property.bathrooms !== 1 ? "s" : ""}`,
+                    },
+                    { label: "Furnishing", value: property.furnishing_status },
+                    {
+                      label: "Status",
+                      value: property.is_rented ? "Rented" : property.availability,
+                    },
+                    ...(property.landmark
+                      ? [{ label: "Landmark", value: `Near ${property.landmark}` }]
+                      : []),
+                  ].map((d) => (
                     <div key={d.label}>
                       <dt className="text-xs text-slate-500">{d.label}</dt>
                       <dd className="mt-0.5 text-sm font-medium text-slate-900">
@@ -108,15 +129,34 @@ export default async function PropertyDetailPage({
                       </dd>
                     </div>
                   ))}
-                </dl>
+                </div>
+              </div>
+
+              {/* Verification checklist */}
+              <div className="card p-5">
+                <div className="flex items-center gap-2.5 mb-4">
+                  <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                  <h2 className="font-semibold text-slate-900">
+                    Verification Checklist
+                  </h2>
+                  <span className="ml-auto rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    Verified
+                  </span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {verificationChecklist.map((item) => (
+                    <div key={item} className="flex items-start gap-2 text-sm text-slate-600">
+                      <CheckCircle className="h-4 w-4 shrink-0 mt-0.5 text-emerald-500" />
+                      {item}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Amenities */}
               {property.amenities.length > 0 && (
                 <div className="card p-5">
-                  <h2 className="mb-4 font-semibold text-slate-900">
-                    Amenities
-                  </h2>
+                  <h2 className="mb-4 font-semibold text-slate-900">Amenities</h2>
                   <div className="flex flex-wrap gap-2">
                     {property.amenities.map((amenity) => (
                       <span
@@ -145,22 +185,28 @@ export default async function PropertyDetailPage({
                         Near {property.landmark}
                       </p>
                     )}
-                    <p className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-1.5 inline-block">
-                      Approximate location shown for privacy. Exact address
-                      shared after scheduling a visit.
+                    <p className="mt-3 flex items-start gap-1.5 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                      Approximate location shown for privacy. Exact address shared after a visit is arranged.
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Right column — Pricing & CTA */}
+            {/* ── RIGHT COLUMN ─────────────────────────────────────── */}
             <div className="space-y-4">
-              {/* Title & ID */}
+
+              {/* Title & code */}
               <div className="card p-5">
-                <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
-                  <Hash className="h-3 w-3" />
-                  {property.property_id}
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-mono font-semibold text-blue-700">
+                    {property.property_id}
+                  </span>
+                  <span className="flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    <ShieldCheck className="h-3 w-3" />
+                    Verified
+                  </span>
                 </div>
                 <h1 className="text-xl font-bold text-slate-900 leading-snug">
                   {property.title}
@@ -168,6 +214,20 @@ export default async function PropertyDetailPage({
                 <div className="flex items-center gap-1.5 mt-2 text-sm text-slate-500">
                   <MapPin className="h-3.5 w-3.5 shrink-0" />
                   {property.approximate_location}
+                </div>
+                <div className="mt-3 flex items-center gap-3 text-xs text-slate-500">
+                  <span className="flex items-center gap-1">
+                    <Bed className="h-3.5 w-3.5" />
+                    {property.bedrooms} Bed
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Bath className="h-3.5 w-3.5" />
+                    {property.bathrooms} Bath
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Sofa className="h-3.5 w-3.5" />
+                    {property.furnishing_status}
+                  </span>
                 </div>
                 <div className="mt-3">
                   {property.is_rented ? (
@@ -196,9 +256,7 @@ export default async function PropertyDetailPage({
                     </span>
                   </div>
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="text-sm text-slate-500">
-                      Security Deposit
-                    </span>
+                    <span className="text-sm text-slate-500">Security Deposit</span>
                     <span className="text-sm font-semibold text-slate-900">
                       ₹{property.deposit.toLocaleString("en-IN")}
                     </span>
@@ -213,9 +271,7 @@ export default async function PropertyDetailPage({
                   )}
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3">
                     <span className="text-sm text-slate-500">Brokerage</span>
-                    <span className="text-sm font-bold text-emerald-600">
-                      Zero
-                    </span>
+                    <span className="text-sm font-bold text-emerald-600">Zero</span>
                   </div>
                 </div>
               </div>
@@ -229,6 +285,20 @@ export default async function PropertyDetailPage({
                     phoneNumber={WHATSAPP_NUMBER}
                   />
                   <SaveButton propertyId={property.id} />
+                </div>
+              )}
+
+              {/* ₹200 Notice */}
+              {!property.is_rented && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-xs font-semibold text-amber-800 mb-1">
+                    Visit Coordination Fee
+                  </p>
+                  <p className="text-xs text-amber-700 leading-relaxed">
+                    A ₹200 fee is charged <strong>only after</strong> your visit is completed.
+                    No advance payment. If the property is materially different from this listing,
+                    the ₹200 is refunded in full.
+                  </p>
                 </div>
               )}
             </div>
