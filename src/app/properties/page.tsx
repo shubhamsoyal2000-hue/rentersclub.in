@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Properties",
   description:
-    "Browse all rental properties in Sushant Lok Phase 1, Gurgaon. No brokerage.",
+    "Browse all rental properties in Sushant Lok Phase 1, Gurgaon. Success-based brokerage.",
 };
 
 interface SearchParams {
@@ -80,7 +80,7 @@ export default async function PropertiesPage({
               Rental Properties
             </h1>
             <p className="mt-1 text-slate-500 text-sm">
-              Sushant Lok Phase 1, Gurgaon &middot; No Brokerage
+              Sushant Lok Phase 1, Gurgaon &middot; 15 days’ rent brokerage on closure
             </p>
             <div className="mt-4 max-w-lg">
               <Suspense>
@@ -142,7 +142,7 @@ export default async function PropertiesPage({
                               href={`/properties?${newParams.toString()}`}
                               className={`flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium transition-colors ${
                                 p === page
-                                  ? "bg-blue-700 text-white"
+                                  ? "bg-emerald-900 text-white"
                                   : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                               }`}
                             >
