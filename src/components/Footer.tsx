@@ -16,9 +16,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-slate-400">
-              A verified rental discovery platform for Sushant Lok Phase 1, Gurgaon.
-              Every listing is personally visited and verified by our team.
-              Zero brokerage. ₹200 visit coordination fee — paid after your visit.
+              Your local rental specialists in Sushant Lok Phase 1, Gurgaon. Transparent pricing and coordinated visits.
             </p>
           </div>
 
@@ -51,15 +49,15 @@ export default function Footer() {
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
                 <ShieldCheck className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>Every property personally verified before listing</span>
+                <span>Local rental assistance</span>
               </li>
               <li className="flex items-start gap-2">
                 <Banknote className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>Zero brokerage charged from renters</span>
+                <span>15 days’ rent brokerage on closure</span>
               </li>
               <li className="flex items-start gap-2">
                 <CalendarCheck className="h-4 w-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>₹200 visit fee — paid after visit, refundable if listing is inaccurate</span>
+                <span>Free property visits</span>
               </li>
             </ul>
           </div>
