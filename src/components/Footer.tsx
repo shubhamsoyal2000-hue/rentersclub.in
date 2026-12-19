@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { listingsEnabled } from "@/lib/listings";
 import { Home, ShieldCheck, Banknote, CalendarCheck } from "lucide-react";
 
 export default function Footer() {
@@ -31,7 +32,7 @@ export default function Footer() {
                 { label: "1BHK Rentals", href: "/properties?type=1BHK" },
                 { label: "2BHK Rentals", href: "/properties?type=2BHK" },
                 { label: "List your flat", href: "/#list-your-flat" },
-                { label: "Enter Property Code", href: "/#property-code" },
+                ...(listingsEnabled ? [{ label: "Enter Property Code", href: "/#property-code" }] : []),
               ].map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="hover:text-white transition-colors">
