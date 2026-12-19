@@ -13,10 +13,10 @@ interface PropertyCardProps {
 export default function PropertyCard({ property }: PropertyCardProps) {
   const { isSaved, toggle } = useSavedProperties();
   const saved = isSaved(property.id);
-  const coverPhoto = property.photos[0] ?? null;
+  const coverPhoto = property.photos?.[0] ?? null;
 
   return (
-    <div className="card group overflow-hidden hover:shadow-md transition-shadow">
+    <div className="card group overflow-hidden border-[#deddd0] hover:shadow-md transition-shadow">
       {/* Photo */}
       <div className="relative h-52 bg-slate-100">
         {coverPhoto ? (
@@ -35,7 +35,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex gap-2">
-          <span className="rounded-full bg-blue-700 px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="rounded-full bg-emerald-900 px-2.5 py-1 text-xs font-semibold text-white">
             {property.property_type}
           </span>
           {property.is_rented && (
@@ -48,14 +48,6 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               Coming Soon
             </span>
           )}
-        </div>
-
-        {/* Verified badge */}
-        <div className="absolute bottom-3 left-3">
-          <span className="flex items-center gap-1 rounded-full bg-emerald-600/90 backdrop-blur-sm px-2.5 py-1 text-xs font-semibold text-white">
-            <ShieldCheck className="h-3 w-3" />
-            Verified
-          </span>
         </div>
 
         {/* Save button */}
@@ -76,7 +68,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
       {/* Content */}
       <Link href={`/properties/${property.id}`} className="block p-4">
         <div className="mb-1 flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-slate-900 line-clamp-1 text-sm leading-5">
+          <h3 className="font-semibold text-[#183e33] line-clamp-2 text-base leading-snug">
             {property.title}
           </h3>
           <span className="shrink-0 text-xs text-slate-400 font-mono">
@@ -113,9 +105,9 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               </span>
               <span className="text-xs text-slate-500 ml-0.5">/mo</span>
             </div>
-            <p className="text-xs text-emerald-600 font-medium mt-0.5">Zero brokerage</p>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">₹{(property.rent / 2).toLocaleString("en-IN")} brokerage on closure</p>
           </div>
-          <span className="text-xs font-medium text-blue-700 group-hover:underline">
+          <span className="text-xs font-medium text-emerald-900 group-hover:underline">
             View details →
           </span>
         </div>

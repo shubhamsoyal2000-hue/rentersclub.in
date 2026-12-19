@@ -1,333 +1,107 @@
 import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, Building2, CalendarDays, DoorOpen, KeyRound, MapPin, MessageCircle, ReceiptText, ScanLine } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { whatsappLink } from "@/lib/contact";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PropertyCard from "@/components/PropertyCard";
 import PropertyCodeSearch from "@/components/PropertyCodeSearch";
-import { Property } from "@/lib/types";
-import {
-  ArrowRight,
-  CheckCircle,
-  ShieldCheck,
-  Banknote,
-  CalendarCheck,
-  MapPin,
-  ClipboardList,
-  Star,
-} from "lucide-react";
+import type { Property } from "@/lib/types";
 
 export const revalidate = 60;
 
-const AREAS = [
-  "Block A", "Block B", "Block C", "Block D",
-  "Block E", "Block F", "Block G", "Block H",
-  "Block J", "Block K", "Block L", "Main Market",
-  "Near HUDA City Centre",
+const categories = [
+  { type: "1RK", description: "Compact studios" },
+  { type: "1BHK", description: "Room of your own" },
+  { type: "2BHK", description: "Space to share" },
 ];
 
 export default async function HomePage() {
   let listings: Property[] = [];
-  let totalCount: number | null = 0;
-
+  let feedUnavailable = false;
   try {
     const supabase = await createClient();
-
-    const { data: properties } = await supabase
-      .from("properties")
-      .select("*")
-      .eq("is_rented", false)
-      .eq("availability", "Available")
-      .order("created_at", { ascending: false })
-      .limit(6);
-
-    const { count } = await supabase
-      .from("properties")
-      .select("*", { count: "exact", head: true })
-      .eq("is_rented", false);
-
-    listings = (properties as Property[]) ?? [];
-    totalCount = count;
+    const { data, error } = await supabase.from("properties")
+      .select("*").eq("is_rented", false).eq("availability", "Available")
+      .order("created_at", { ascending: false }).limit(6);
+    feedUnavailable = Boolean(error);
+    listings = error ? [] : ((data as Property[]) ?? []);
   } catch {
-    // Supabase not configured — render with empty data
+    feedUnavailable = true;
   }
+  const renterChat = whatsappLink("Hi Renters Club! I’m looking for a flat in Sushant Lok Phase 1. Can you help?");
+  const ownerChat = whatsappLink("Hi Renters Club! I have a flat to rent out in Sushant Lok Phase 1. Can we discuss listing it?");
 
   return (
     <>
       <Navbar />
-      <main>
-
-        {/* ── 1. HERO ─────────────────────────────────────────────── */}
-        <section className="bg-white border-b border-slate-100 py-20 sm:py-28">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-medium text-emerald-700">
-              <ShieldCheck className="h-4 w-4" />
-              Every property personally verified
-            </div>
-
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-              Find Verified Rental Properties{" "}
-              <span className="text-blue-700">Without Paying Brokerage</span>
+      <main className="bg-[#f8f5ed] text-[#163b30]">
+        <section className="mx-auto grid max-w-[85rem] gap-9 px-5 pb-8 pt-9 sm:px-8 sm:pt-14 lg:grid-cols-[1fr_1.04fr] lg:items-center lg:gap-12 lg:px-12 lg:pb-12">
+          <div>
+            <p className="rc-kicker mb-5 flex items-center gap-2"><MapPin className="h-4 w-4" aria-hidden="true" /> Sushant Lok Phase 1 · Gurgaon</p>
+            <h1 className="rc-display max-w-[8.7em] text-[clamp(3.1rem,6.1vw,6.3rem)] leading-[.94] tracking-[-.065em]">
+              Find a flat that <em className="text-[#557053]">feels like home.</em>
             </h1>
-
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-500 leading-relaxed">
-              Every property on Renters Club is personally visited by our team.
-              We take our own photos, verify rent and property details, and
-              coordinate visits directly with owners. You pay zero brokerage.
+            <p className="mt-6 max-w-md text-[1.04rem] leading-relaxed text-[#47594d] sm:text-lg">
+              Explore rentals in Sushant Lok 1, arrange a free viewing, and know what you’ll pay before you move.
             </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link href="/properties" className="btn-primary text-base px-7 py-3">
-                Browse Properties
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="#property-code"
-                className="btn-secondary text-base px-7 py-3"
-              >
-                Enter Property Code
-              </Link>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3">
+              <Link href="/properties" className="btn-primary min-h-12 rounded-full px-6">Browse rentals <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+              <Link href="#property-code" className="inline-flex min-h-12 items-center gap-2 text-sm font-semibold underline decoration-[#a2ac93] underline-offset-4 hover:decoration-current"><ScanLine className="h-4 w-4" aria-hidden="true" /> Enter property code</Link>
             </div>
-
-            {totalCount !== null && totalCount > 0 && (
-              <p className="mt-8 text-sm text-slate-400">
-                {totalCount} verified {totalCount === 1 ? "property" : "properties"} available now in Sushant Lok Phase 1, Gurgaon
-              </p>
-            )}
           </div>
+          <figure className="relative isolate m-0 min-h-[17rem] overflow-hidden rounded-[1.65rem] bg-[#d8bc94] sm:rounded-[2rem] lg:min-h-[31rem]">
+            <Image src="/sushant-lok.svg" alt="" fill priority sizes="(max-width: 1023px) 100vw, 54vw" className="object-cover object-[center_61%]" />
+            <figcaption className="absolute bottom-4 left-4 right-4 flex max-w-fit items-center gap-2 rounded-full bg-[#f8f5ed] px-4 py-2 text-xs font-medium sm:bottom-6 sm:left-6"><Building2 className="h-4 w-4" aria-hidden="true" /> Neighbourhood illustration</figcaption>
+          </figure>
         </section>
 
-        {/* ── 2. PROPERTY CODE SEARCH ─────────────────────────────── */}
-        <section id="property-code" className="bg-blue-700 py-14">
-          <div className="mx-auto max-w-xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="h-2 w-2 rounded-full bg-blue-300 animate-pulse" />
-              <p className="text-blue-200 text-sm font-medium tracking-wide uppercase">
-                Seen a Renters Club board outside a property?
-              </p>
+        <div className="mx-auto max-w-[85rem] px-5 sm:px-8 lg:px-12">
+          <div className="grid gap-px overflow-hidden rounded-2xl border border-[#deddd0] bg-[#deddd0] sm:grid-cols-3">
+            {[
+              [MapPin, "One neighbourhood", "Focused on Sushant Lok Phase 1"],
+              [CalendarDays, "Free property visits", "No viewing or booking fee"],
+              [ReceiptText, "15 days’ rent brokerage", "Pay only when you close"],
+            ].map(([Icon, title, copy]) => {
+              const FeatureIcon = Icon as typeof MapPin;
+              return <div className="flex items-start gap-3 bg-[#f4f1e6] px-5 py-4 sm:py-5" key={String(title)}><FeatureIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#527052]" aria-hidden="true" /><div><p className="text-sm font-semibold">{String(title)}</p><p className="mt-0.5 text-xs leading-relaxed text-[#546255]">{String(copy)}</p></div></div>;
+            })}
+          </div>
+        </div>
+
+        <section className="mx-auto max-w-[85rem] px-5 py-14 sm:px-8 lg:px-12 lg:py-20" aria-labelledby="rentals-heading">
+          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+            <div><p className="rc-kicker mb-2">Find your fit</p><h2 id="rentals-heading" className="rc-display text-4xl tracking-[-.045em] sm:text-5xl">Homes to explore</h2></div>
+            <Link className="inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4" href="/properties">See all rentals <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+          </div>
+          <div className="mb-7 grid grid-cols-3 gap-2 sm:gap-4">
+            {categories.map(({type, description}) => <Link key={type} href={`/properties?type=${type}`} className="rounded-xl border border-[#d8d9c8] bg-white/60 px-3 py-3 transition hover:border-[#73866a] hover:bg-white sm:px-5"><span className="flex items-center justify-between gap-1 text-sm font-bold sm:text-base">{type}<ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></span><span className="mt-1 hidden text-sm text-[#546255] sm:block">{description}</span></Link>)}
+          </div>
+          {listings.length ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{listings.map(property => <PropertyCard key={property.id} property={property} />)}</div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#deddd0] bg-white/70 p-5 sm:p-7">
+              <div><p className="font-semibold">{feedUnavailable ? "Listings are temporarily unavailable online." : "No available homes are listed right now."}</p><p className="mt-1 text-sm text-[#546255]">Tell us your budget and move-in date, and ask what’s available.</p></div>
+              <a href={renterChat} target="_blank" rel="noopener noreferrer" className="btn-secondary min-h-11 rounded-full"><MessageCircle className="h-4 w-4" aria-hidden="true" /> Ask on WhatsApp</a>
             </div>
-            <h2 className="text-2xl font-bold text-white mb-6">
-              Enter the Property Code
-            </h2>
+          )}
+        </section>
+
+        <section className="mx-auto grid max-w-[85rem] gap-4 px-5 pb-14 sm:px-8 md:grid-cols-2 lg:px-12 lg:pb-20" aria-label="Property lookup and owner enquiries">
+          <div id="property-code" className="scroll-mt-24 rounded-[1.65rem] border border-[#deddd0] bg-white px-5 py-7 sm:p-9">
+            <KeyRound className="mb-4 h-6 w-6 text-[#557053]" aria-hidden="true" />
+            <h2 className="rc-display text-3xl tracking-[-.04em] sm:text-4xl">Seen one of our boards?</h2>
+            <p className="mb-5 mt-2 max-w-sm text-sm leading-relaxed text-[#546255]">Enter the code printed on it to open that property’s listing.</p>
             <PropertyCodeSearch />
-            <p className="mt-4 text-xs text-blue-300">
-              The property code is written on the Renters Club board outside the property (e.g. 101, 102, 103)
-            </p>
+          </div>
+          <div id="list-your-flat" className="scroll-mt-24 rounded-[1.65rem] bg-[#183e33] px-5 py-7 text-[#faf6ea] sm:p-9">
+            <DoorOpen className="mb-4 h-6 w-6 text-[#d6bb83]" aria-hidden="true" />
+            <h2 className="rc-display text-3xl tracking-[-.04em] sm:text-4xl">Have a flat to rent out?</h2>
+            <p className="mb-5 mt-2 max-w-md text-sm leading-relaxed text-[#e2e6d8]">Tell us about your property. We’ll discuss the listing, viewings and brokerage terms with you upfront.</p>
+            <a className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f4e7cb] px-5 text-sm font-semibold text-[#183e33] transition hover:bg-white" href={ownerChat} target="_blank" rel="noopener noreferrer">Talk to Renters Club <ArrowRight className="h-4 w-4" aria-hidden="true" /></a>
           </div>
         </section>
-
-        {/* ── 3. TRUST CARDS ──────────────────────────────────────── */}
-        <section className="bg-white py-16">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-10">
-              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-                Why renters trust us
-              </h2>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-3">
-              {[
-                {
-                  icon: ClipboardList,
-                  color: "bg-blue-50 text-blue-700",
-                  title: "Personally Verified",
-                  body: "Every property is physically visited by our team before listing. We verify rent, deposit, furnishing, and condition — ourselves.",
-                },
-                {
-                  icon: Banknote,
-                  color: "bg-emerald-50 text-emerald-700",
-                  title: "Zero Brokerage",
-                  body: "We charge no brokerage from renters. Ever. All costs — rent, deposit, maintenance — are shown upfront on the listing.",
-                },
-                {
-                  icon: CalendarCheck,
-                  color: "bg-amber-50 text-amber-700",
-                  title: "Pay ₹200 After Visit",
-                  body: "A ₹200 visit coordination fee is charged only after your visit is completed. If the property differs from the listing, we refund it.",
-                },
-              ].map((card) => (
-                <div key={card.title} className="rounded-2xl border border-slate-100 p-6">
-                  <div className={`mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl ${card.color}`}>
-                    <card.icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mb-2 font-semibold text-slate-900">{card.title}</h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">{card.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 4. HOW IT WORKS ─────────────────────────────────────── */}
-        <section className="bg-slate-50 py-16">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-                How it works
-              </h2>
-              <p className="mt-3 text-slate-500">From discovery to move-in, in four steps.</p>
-            </div>
-
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                {
-                  step: "1",
-                  title: "Find a Property",
-                  body: "Browse listings or scan the QR code on a Renters Club board and enter the property code.",
-                },
-                {
-                  step: "2",
-                  title: "Request a Visit",
-                  body: "Tap the WhatsApp button. We coordinate a visit time directly with the owner.",
-                },
-                {
-                  step: "3",
-                  title: "Visit the Property",
-                  body: "Visit at the scheduled time. Our team ensures the property matches the listing.",
-                },
-                {
-                  step: "4",
-                  title: "Pay ₹200 After",
-                  body: "Pay a ₹200 visit coordination fee only after your visit is done. No advance payment.",
-                },
-              ].map((item) => (
-                <div key={item.step} className="relative">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white mb-4">
-                    {item.step}
-                  </div>
-                  <h3 className="font-semibold text-slate-900 mb-1.5">{item.title}</h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">{item.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 5. VERIFICATION GUARANTEE ───────────────────────────── */}
-        <section className="bg-white py-16">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 sm:p-10">
-              <div className="flex flex-col sm:flex-row gap-6 items-start">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-600">
-                  <Star className="h-7 w-7 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-emerald-900 sm:text-2xl">
-                    Our Verification Guarantee
-                  </h2>
-                  <p className="mt-3 text-emerald-800 leading-relaxed">
-                    Every property listed on Renters Club has been physically visited
-                    by our team. We verify the rent, deposit, furnishing status,
-                    available amenities, and overall condition before publishing.
-                  </p>
-                  <div className="mt-5 grid gap-2 sm:grid-cols-2">
-                    {[
-                      "Photos taken by our team — not the owner",
-                      "Rent and deposit verified with the owner",
-                      "Furnishing and amenities checked in person",
-                      "Availability confirmed before listing",
-                      "₹200 refunded if property differs from listing",
-                      "Exact address shared only after visit is arranged",
-                    ].map((point) => (
-                      <div key={point} className="flex items-start gap-2 text-sm text-emerald-800">
-                        <CheckCircle className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
-                        {point}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── 6. AREAS WE SERVE ───────────────────────────────────── */}
-        <section className="bg-slate-50 py-16">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-slate-900">
-                Areas We Serve
-              </h2>
-              <p className="mt-2 text-slate-500 text-sm">
-                Currently active in Sushant Lok Phase 1, Gurgaon
-              </p>
-            </div>
-            <div className="flex flex-wrap justify-center gap-2">
-              {AREAS.map((area) => (
-                <Link
-                  key={area}
-                  href={`/properties?search=${encodeURIComponent(area)}`}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm text-slate-700 hover:border-blue-300 hover:text-blue-700 transition-colors"
-                >
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  Sushant Lok — {area}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── 7. FEATURED PROPERTIES ──────────────────────────────── */}
-        {listings.length > 0 && (
-          <section className="bg-white py-16">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex items-end justify-between mb-8">
-                <div>
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Available Now
-                  </h2>
-                  <p className="mt-1 text-slate-500 text-sm">
-                    Verified listings in Sushant Lok Phase 1 — ready to visit
-                  </p>
-                </div>
-                <Link
-                  href="/properties"
-                  className="text-sm font-medium text-blue-700 hover:underline flex items-center gap-1"
-                >
-                  View all <ArrowRight className="h-3 w-3" />
-                </Link>
-              </div>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {listings.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
-                ))}
-              </div>
-              <div className="mt-8 text-center">
-                <Link href="/properties" className="btn-secondary">
-                  See all properties
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ── CTA BANNER ──────────────────────────────────────────── */}
-        <section className="bg-slate-900 py-14">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-2xl font-bold text-white sm:text-3xl">
-              Ready to find a verified home?
-            </h2>
-            <p className="mt-3 text-slate-400 max-w-lg mx-auto">
-              No brokerage. No hidden fees. Every listing is personally verified
-              before it goes live.
-            </p>
-            <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
-                href="/properties"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-7 py-3 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-100 transition-colors"
-              >
-                Browse Properties
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="#property-code"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-600 bg-transparent px-7 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
-              >
-                Enter Property Code
-              </Link>
-            </div>
-          </div>
-        </section>
-
       </main>
       <Footer />
     </>
