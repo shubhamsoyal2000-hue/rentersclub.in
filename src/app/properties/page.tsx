@@ -7,6 +7,7 @@ import PropertyFilters from "@/components/PropertyFilters";
 import SearchBar from "@/components/SearchBar";
 import { Property } from "@/lib/types";
 import { SlidersHorizontal } from "lucide-react";
+import { whatsappLink } from "@/lib/contact";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -33,12 +34,14 @@ export default async function PropertiesPage({
 }) {
   const params = await searchParams;
 
-  const page = Number(params.page ?? 1);
+  const requestedPage = Number(params.page ?? 1);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 && requestedPage <= 10000 ? requestedPage : 1;
   const from = (page - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
 
   let properties: Property[] = [];
   let count: number | null = 0;
+  let feedUnavailable = false;
 
   try {
     const supabase = await createClient();
@@ -60,11 +63,12 @@ export default async function PropertiesPage({
     if (params.min_rent) query = query.gte("rent", Number(params.min_rent));
     if (params.max_rent) query = query.lte("rent", Number(params.max_rent));
 
-    const { data, count: c } = await query;
+    const { data, count: c, error } = await query;
+    feedUnavailable = Boolean(error);
     properties = (data as Property[]) ?? [];
     count = c;
   } catch {
-    // Supabase not configured yet
+    feedUnavailable = true;
   }
 
   const totalPages = Math.ceil((count ?? 0) / PAGE_SIZE);
@@ -72,11 +76,12 @@ export default async function PropertiesPage({
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-slate-50">
+      <main className="min-h-screen bg-[#f8f5ed]">
         {/* Header */}
-        <div className="bg-white border-b border-slate-200">
+        <div className="border-b border-[#e6e1d4] bg-[#f8f5ed]">
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-            <h1 className="text-2xl font-bold text-slate-900">
+            <p className="rc-kicker mb-2">Find your fit</p>
+            <h1 className="rc-display text-4xl tracking-tight text-[#183e33] sm:text-5xl">
               Rental Properties
             </h1>
             <p className="mt-1 text-slate-500 text-sm">
@@ -103,7 +108,7 @@ export default async function PropertiesPage({
             <div className="flex-1">
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-sm text-slate-500">
-                  {count ?? 0} propert{(count ?? 0) === 1 ? "y" : "ies"} found
+                  {feedUnavailable ? "Availability not loaded" : `${count ?? 0} propert${(count ?? 0) === 1 ? "y" : "ies"} found`}
                   {params.q && (
                     <span> for &ldquo;{params.q}&rdquo;</span>
                   )}
@@ -113,10 +118,11 @@ export default async function PropertiesPage({
               {properties.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
                   <SlidersHorizontal className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-                  <p className="font-medium text-slate-900">No properties found</p>
+                  <p className="font-medium text-slate-900">{feedUnavailable ? "Listings are temporarily unavailable online" : "No properties found"}</p>
                   <p className="mt-1 text-sm text-slate-500">
-                    Try adjusting your filters or search query.
+                    {feedUnavailable ? "Ask us directly about available flats." : "Try adjusting your filters or ask us what’s available."}
                   </p>
+                  <a className="btn-secondary mt-4 rounded-full" href={whatsappLink("Hi Renters Club! Can you help me find a flat in Sushant Lok Phase 1?")} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
                 </div>
               ) : (
                 <>

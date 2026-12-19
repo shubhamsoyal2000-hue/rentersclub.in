@@ -13,10 +13,10 @@ interface PropertyCardProps {
 export default function PropertyCard({ property }: PropertyCardProps) {
   const { isSaved, toggle } = useSavedProperties();
   const saved = isSaved(property.id);
-  const coverPhoto = property.photos[0] ?? null;
+  const coverPhoto = property.photos?.[0] ?? null;
 
   return (
-    <div className="card group overflow-hidden hover:shadow-md transition-shadow">
+    <div className="card group overflow-hidden border-[#deddd0] hover:shadow-md transition-shadow">
       {/* Photo */}
       <div className="relative h-52 bg-slate-100">
         {coverPhoto ? (
@@ -68,7 +68,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
       {/* Content */}
       <Link href={`/properties/${property.id}`} className="block p-4">
         <div className="mb-1 flex items-start justify-between gap-2">
-          <h3 className="font-semibold text-slate-900 line-clamp-1 text-sm leading-5">
+          <h3 className="font-semibold text-[#183e33] line-clamp-2 text-base leading-snug">
             {property.title}
           </h3>
           <span className="shrink-0 text-xs text-slate-400 font-mono">

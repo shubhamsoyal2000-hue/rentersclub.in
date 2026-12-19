@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919999999999";
+import { businessNumber } from "@/lib/contact";
 
 async function getProperty(id: string): Promise<Property | null> {
   try {
@@ -51,7 +51,7 @@ export async function generateMetadata({
     openGraph: {
       title: property.title,
       description: `₹${property.rent.toLocaleString("en-IN")}/mo · ${property.furnishing_status} · ${property.approximate_location}`,
-      images: property.photos[0] ? [{ url: property.photos[0] }] : [],
+      images: property.photos?.[0] ? [{ url: property.photos[0] }] : [],
     },
   };
 }
@@ -126,11 +126,11 @@ export default async function PropertyDetailPage({
               </div>
 
               {/* Amenities */}
-              {property.amenities.length > 0 && (
+              {Boolean(property.amenities?.length) && (
                 <div className="card p-5">
                   <h2 className="mb-4 font-semibold text-slate-900">Amenities</h2>
                   <div className="flex flex-wrap gap-2">
-                    {property.amenities.map((amenity) => (
+                    {(property.amenities ?? []).map((amenity) => (
                       <span
                         key={amenity}
                         className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
@@ -251,7 +251,7 @@ export default async function PropertyDetailPage({
                   <WhatsAppButton
                     propertyId={property.property_id}
                     propertyTitle={property.title}
-                    phoneNumber={WHATSAPP_NUMBER}
+                    phoneNumber={businessNumber}
                   />
                   <SaveButton propertyId={property.id} />
                 </div>

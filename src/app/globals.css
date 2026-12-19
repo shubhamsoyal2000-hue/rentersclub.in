@@ -41,3 +41,8 @@
     @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
   }
 }
+
+.rc-display { font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+.rc-kicker { font-size: .69rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: #4b634c; }
+a:focus-visible, button:focus-visible { outline: 2px solid #20604d; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

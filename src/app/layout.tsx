@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rentersclub.in"),
   title: {
-    default: "Renters Club — Find your next home in Gurgaon",
+    default: "Renters Club — Rentals in Sushant Lok Phase 1",
     template: "%s | Renters Club",
   },
   description:
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     "3BHK",
   ],
   openGraph: {
-    title: "Renters Club — Find your next home in Gurgaon",
+    title: "Renters Club — Rentals in Sushant Lok Phase 1",
     description:
       "Discover rental properties in Sushant Lok Phase 1, Gurgaon. Success-based brokerage.",
     type: "website",
