@@ -3,6 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://rentersclub.in"),
+  verification: { google: "Odpob5tYiFwvrxxOJXRyKxpuaBYpGeHTIoaWMFKEaUI" },
   title: {
     default: "Renters Club — Rentals in Sushant Lok Phase 1",
     template: "%s | Renters Club",
