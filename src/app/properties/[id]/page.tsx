@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/Navbar";
@@ -21,6 +21,7 @@ import {
 import type { Metadata } from "next";
 
 import { businessNumber } from "@/lib/contact";
+import { listingsEnabled } from "@/lib/listings";
 
 async function getProperty(id: string): Promise<Property | null> {
   try {
@@ -41,6 +42,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  if (!listingsEnabled) return { title: "Fresh rentals coming soon" };
   const { id } = await params;
   const property = await getProperty(id);
   if (!property) return { title: "Property Not Found" };
@@ -61,6 +63,7 @@ export default async function PropertyDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  if (!listingsEnabled) redirect("/properties");
   const { id } = await params;
   const property = await getProperty(id);
 

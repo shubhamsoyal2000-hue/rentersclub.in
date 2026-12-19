@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { listingsEnabled } from "@/lib/listings";
 import { useState } from "react";
 import { Menu, X, Home } from "lucide-react";
 
@@ -27,12 +28,12 @@ export default function Navbar() {
             >
               Properties
             </Link>
-            <Link
+            {listingsEnabled && <Link
               href="/#property-code"
               className="text-sm font-medium text-slate-600 hover:text-emerald-900 transition-colors"
             >
               Enter Code
-            </Link>
+            </Link>}
             <Link href="/#list-your-flat" className="text-sm font-medium text-[#465b4a] hover:text-emerald-900">For owners</Link>
             <Link href="/properties" className="btn-primary rounded-full px-4 py-2 text-xs">
               Browse rentals
@@ -60,13 +61,13 @@ export default function Navbar() {
               >
                 Properties
               </Link>
-              <Link
+              {listingsEnabled && <Link
                 href="/#property-code"
                 className="text-sm font-medium text-slate-600 py-1"
                 onClick={() => setOpen(false)}
               >
                 Enter Property Code
-              </Link>
+              </Link>}
               <Link href="/#list-your-flat" className="py-1 text-sm font-medium text-[#465b4a]" onClick={() => setOpen(false)}>For owners</Link>
               <Link
                 href="/properties"

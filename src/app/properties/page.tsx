@@ -8,6 +8,7 @@ import SearchBar from "@/components/SearchBar";
 import { Property } from "@/lib/types";
 import { SlidersHorizontal } from "lucide-react";
 import { whatsappLink } from "@/lib/contact";
+import { listingsEnabled } from "@/lib/listings";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default async function PropertiesPage({
   let count: number | null = 0;
   let feedUnavailable = false;
 
-  try {
+  if (listingsEnabled) try {
     const supabase = await createClient();
 
     let query = supabase
@@ -87,28 +88,28 @@ export default async function PropertiesPage({
             <p className="mt-1 text-slate-500 text-sm">
               Sushant Lok Phase 1, Gurgaon &middot; 15 days’ rent brokerage on closure
             </p>
-            <div className="mt-4 max-w-lg">
+            {listingsEnabled && <div className="mt-4 max-w-lg">
               <Suspense>
                 <SearchBar />
               </Suspense>
-            </div>
+            </div>}
           </div>
         </div>
 
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row">
             {/* Filters sidebar */}
-            <aside className="w-full lg:w-64 shrink-0">
+            {listingsEnabled && <aside className="w-full lg:w-64 shrink-0">
               <Suspense>
                 <PropertyFilters />
               </Suspense>
-            </aside>
+            </aside>}
 
             {/* Results */}
             <div className="flex-1">
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-sm text-slate-500">
-                  {feedUnavailable ? "Availability not loaded" : `${count ?? 0} propert${(count ?? 0) === 1 ? "y" : "ies"} found`}
+                  {!listingsEnabled ? "New inventory" : feedUnavailable ? "Availability not loaded" : `${count ?? 0} propert${(count ?? 0) === 1 ? "y" : "ies"} found`}
                   {params.q && (
                     <span> for &ldquo;{params.q}&rdquo;</span>
                   )}
@@ -118,9 +119,9 @@ export default async function PropertiesPage({
               {properties.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
                   <SlidersHorizontal className="mx-auto mb-3 h-8 w-8 text-slate-300" />
-                  <p className="font-medium text-slate-900">{feedUnavailable ? "Listings are temporarily unavailable online" : "No properties found"}</p>
+                  <p className="font-medium text-slate-900">{!listingsEnabled ? "Fresh listings are coming soon" : feedUnavailable ? "Listings are temporarily unavailable online" : "No properties found"}</p>
                   <p className="mt-1 text-sm text-slate-500">
-                    {feedUnavailable ? "Ask us directly about available flats." : "Try adjusting your filters or ask us what’s available."}
+                    {!listingsEnabled ? "Tell us what you’re looking for on WhatsApp." : feedUnavailable ? "Ask us directly about available flats." : "Try adjusting your filters or ask us what’s available."}
                   </p>
                   <a className="btn-secondary mt-4 rounded-full" href={whatsappLink("Hi Renters Club! Can you help me find a flat in Sushant Lok Phase 1?")} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
                 </div>

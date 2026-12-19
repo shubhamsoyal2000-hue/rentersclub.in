@@ -1,9 +1,10 @@
-import { redirect, notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PropertyCodeSearch from "@/components/PropertyCodeSearch";
+import { listingsEnabled } from "@/lib/listings";
 
 export const revalidate = 0;
 
@@ -28,6 +29,7 @@ export default async function PropertyCodePage({
 }: {
   params: Promise<{ code: string }>;
 }) {
+  if (!listingsEnabled) redirect("/properties");
   const { code } = await params;
   const property = await findPropertyByCode(decodeURIComponent(code));
 
