@@ -35,7 +35,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
 
         {/* Badges */}
         <div className="absolute top-3 left-3 flex gap-2">
-          <span className="rounded-full bg-blue-700 px-2.5 py-1 text-xs font-semibold text-white">
+          <span className="rounded-full bg-emerald-900 px-2.5 py-1 text-xs font-semibold text-white">
             {property.property_type}
           </span>
           {property.is_rented && (
@@ -48,14 +48,6 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               Coming Soon
             </span>
           )}
-        </div>
-
-        {/* Verified badge */}
-        <div className="absolute bottom-3 left-3">
-          <span className="flex items-center gap-1 rounded-full bg-emerald-600/90 backdrop-blur-sm px-2.5 py-1 text-xs font-semibold text-white">
-            <ShieldCheck className="h-3 w-3" />
-            Verified
-          </span>
         </div>
 
         {/* Save button */}
@@ -113,9 +105,9 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               </span>
               <span className="text-xs text-slate-500 ml-0.5">/mo</span>
             </div>
-            <p className="text-xs text-emerald-600 font-medium mt-0.5">Zero brokerage</p>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">₹{(property.rent / 2).toLocaleString("en-IN")} brokerage on closure</p>
           </div>
-          <span className="text-xs font-medium text-blue-700 group-hover:underline">
+          <span className="text-xs font-medium text-emerald-900 group-hover:underline">
             View details →
           </span>
         </div>
