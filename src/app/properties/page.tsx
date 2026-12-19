@@ -99,7 +99,7 @@ export default async function PropertiesPage({
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row">
             {/* Filters sidebar */}
-            <aside className="w-full lg:w-64 shrink-0">
+            {listingsEnabled && <aside className="w-full lg:w-64 shrink-0">
               <Suspense>
                 <PropertyFilters />
               </Suspense>
