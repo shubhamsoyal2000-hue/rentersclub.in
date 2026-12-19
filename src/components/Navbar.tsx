@@ -12,24 +12,24 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900">
               <Home className="h-4 w-4 text-white" />
             </div>
             <span className="text-lg font-bold text-slate-900">
-              Renters<span className="text-blue-700">Club</span>
+              Renters<span className="text-emerald-900">Club</span>
             </span>
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex">
             <Link
               href="/properties"
-              className="text-sm font-medium text-slate-600 hover:text-blue-700 transition-colors"
+              className="text-sm font-medium text-slate-600 hover:text-emerald-900 transition-colors"
             >
               Properties
             </Link>
             <Link
               href="/#property-code"
-              className="text-sm font-medium text-slate-600 hover:text-blue-700 transition-colors"
+              className="text-sm font-medium text-slate-600 hover:text-emerald-900 transition-colors"
             >
               Enter Code
             </Link>
