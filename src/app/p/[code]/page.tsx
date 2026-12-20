@@ -5,10 +5,15 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PropertyCodeSearch from "@/components/PropertyCodeSearch";
 import { listingsEnabled } from "@/lib/listings";
+import { listFreshListings } from "@/lib/fresh-inventory";
 
 export const revalidate = 0;
 
 async function findPropertyByCode(code: string) {
+  const lookup = code.trim().toUpperCase().replace(/^RC-?/, "");
+  if (!/^[A-Z0-9-]{1,32}$/.test(lookup)) return null;
+  const fresh = (await listFreshListings()).find((p) => p.property_id === `RC-${lookup}`);
+  if (fresh || !listingsEnabled) return fresh ?? null;
   try {
     const supabase = await createClient();
     // Try exact match first, then RC-prefixed
@@ -29,7 +34,7 @@ export default async function PropertyCodePage({
 }: {
   params: Promise<{ code: string }>;
 }) {
-  if (!listingsEnabled) redirect("/properties");
+  if (!listingsEnabled && !(await listFreshListings()).length) redirect("/properties");
   const { code } = await params;
   const property = await findPropertyByCode(decodeURIComponent(code));
 

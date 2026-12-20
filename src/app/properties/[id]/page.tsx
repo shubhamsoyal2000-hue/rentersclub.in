@@ -22,8 +22,11 @@ import type { Metadata } from "next";
 
 import { businessNumber } from "@/lib/contact";
 import { listingsEnabled } from "@/lib/listings";
+import { getFreshListing, isFreshId } from "@/lib/fresh-inventory";
 
 async function getProperty(id: string): Promise<Property | null> {
+  if (isFreshId(id)) return getFreshListing(id);
+  if (!listingsEnabled) return null;
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -42,8 +45,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  if (!listingsEnabled) return { title: "Fresh rentals coming soon" };
   const { id } = await params;
+  if (!listingsEnabled && !isFreshId(id)) return { title: "Fresh rentals coming soon" };
   const property = await getProperty(id);
   if (!property) return { title: "Property Not Found" };
 
@@ -63,8 +66,8 @@ export default async function PropertyDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  if (!listingsEnabled) redirect("/properties");
   const { id } = await params;
+  if (!listingsEnabled && !isFreshId(id)) redirect("/properties");
   const property = await getProperty(id);
 
   if (!property) notFound();
@@ -103,7 +106,7 @@ export default async function PropertyDetailPage({
                     { label: "Property Type", value: property.property_type },
                     {
                       label: "Bedrooms",
-                      value: `${property.bedrooms} Bedroom${property.bedrooms !== 1 ? "s" : ""}`,
+                      value: property.property_type === "1RK" ? "Studio layout" : `${property.bedrooms} Bedroom${property.bedrooms !== 1 ? "s" : ""}`,
                     },
                     {
                       label: "Bathrooms",
@@ -114,6 +117,13 @@ export default async function PropertyDetailPage({
                       label: "Status",
                       value: property.is_rented ? "Rented" : property.availability,
                     },
+                    ...(property.rental_terms ? [
+                      { label: "Floor & access", value: property.rental_terms.floor },
+                      { label: "Balcony", value: property.rental_terms.balcony },
+                      { label: "Parking", value: property.rental_terms.parking },
+                      { label: "Lock-in", value: property.rental_terms.lock_in },
+                      { label: "Managed by", value: property.rental_terms.management },
+                    ].filter(detail => Boolean(detail.value)) : []),
                     ...(property.landmark
                       ? [{ label: "Landmark", value: `Near ${property.landmark}` }]
                       : []),
@@ -233,6 +243,12 @@ export default async function PropertyDetailPage({
                       ₹{property.deposit.toLocaleString("en-IN")}
                     </span>
                   </div>
+                  {property.rental_terms?.electricity && (
+                    <div className="flex items-start justify-between gap-3 border-t border-slate-100 pt-3">
+                      <span className="text-sm text-slate-500">Electricity</span>
+                      <span className="text-right text-sm font-semibold text-slate-900">{property.rental_terms.electricity}</span>
+                    </div>
+                  )}
                   {property.maintenance > 0 && (
                     <div className="flex items-center justify-between border-t border-slate-100 pt-3">
                       <span className="text-sm text-slate-500">Maintenance</span>
@@ -242,7 +258,7 @@ export default async function PropertyDetailPage({
                     </div>
                   )}
                   <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                    <span className="text-sm text-slate-500">Brokerage</span>
+                    <span className="text-sm text-slate-500">Brokerage on closure</span>
                     <span className="text-sm font-bold text-emerald-600">₹{(property.rent / 2).toLocaleString("en-IN")}</span>
                   </div>
                 </div>
