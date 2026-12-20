@@ -48,3 +48,23 @@ override. Optional A/B tests use two pictures, 28 days and at least 250 views pe
 version. The winner changes only with sufficient data. A browser tab's random
 property-specific assignment is the only visitor identifier stored. Availability
 and lease details are independent of cover choice.
+
+## Private sourcing inbox
+
+After applying `migrations/0002_private_leads.sql`, sign in at `/staff/leads`
+using the same staff session as the uploader. The inbox only accepts whole
+rental units in Sushant Lok Phase 1, Sector 43 and Sector 52 (expansion). Save
+links manually or enter a unique source reference if there is no link. Add
+private contact details only when the owner volunteered them. The inbox
+doesn't gather leads from other sites, contact owners, or publish listings.
+
+Source-posted time is IST, available-from is a separate calendar date, and
+"Owner confirmed now" records the actual availability check. Confirmed leads
+are due at 48 hours and overdue at 72 hours; on-hold and rented leads aren't
+active. The updated-time queue shows up to 200 records. The source link and
+contact fields are not part of the public inventory. Use Remove to delete a
+lead and its private details from the live table; database backups are subject
+to the hosting service's retention policy.
+
+For an isolated Cloudflare emulator privacy/workflow test, build the Worker
+using the local proof steps above, then run `node tests/private-leads.mjs`.
