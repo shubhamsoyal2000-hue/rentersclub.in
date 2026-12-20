@@ -31,32 +31,56 @@ function imageQuality(image: HTMLImageElement) {
     Math.min(8, detail/n) + (orientation >= 1.15 && orientation <= 2.1 ? 12 : 0);
 }
 
+async function decodeSource(blob: Blob): Promise<{image:HTMLImageElement;release:()=>void}> {
+  const url = URL.createObjectURL(blob);
+  const image = new Image();
+  try {
+    await new Promise<void>((resolve,reject) => {
+      image.onload=()=>resolve();
+      image.onerror=()=>reject(new Error("unreadable"));
+      image.src=url;
+    });
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error("unreadable");
+    return {image,release:()=>URL.revokeObjectURL(url)};
+  } catch (reason) {
+    URL.revokeObjectURL(url);
+    throw reason;
+  }
+}
+
 async function prep(file: File): Promise<Photo> {
   if (!file.size || file.size > 32 * 1024 * 1024) throw new Error("too large");
-  const blobUrl = URL.createObjectURL(file);
+  let source: Awaited<ReturnType<typeof decodeSource>>;
   try {
-    const image = new Image();
-    image.src = blobUrl;
-    await image.decode();
-    if (!image.naturalWidth || !image.naturalHeight) throw new Error("unreadable");
+    source = await decodeSource(file);
+  } catch {
+    const {isHeic,heicTo} = await import("heic-to/csp");
+    if (!await isHeic(file)) throw new Error("unreadable");
+    source = await decodeSource(await heicTo({blob:file,type:"image/jpeg",quality:.86}));
+  }
+  const {image,release} = source;
+  try {
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d", {alpha:false});
     if (!context) throw new Error("unsupported");
-    for (const [edge, quality] of [[1400,.82],[1200,.76],[1000,.72],[800,.64],[640,.58]]) {
+    for (const [edge, quality] of [[1400,.80],[1200,.74],[1000,.69],[800,.64],[640,.58]]) {
       const scale = Math.min(1, edge / Math.max(image.naturalWidth, image.naturalHeight));
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       context.fillStyle = "#fff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const result = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
-      if (result?.type === "image/webp" && result.size <= maxPhotoBytes) {
-        return {blob:result, id:crypto.randomUUID(), score:imageQuality(image), preview:URL.createObjectURL(result)};
+      // Safari may decode WebP but not offer it as a canvas encoding format.
+      const result = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+      if (result?.type === "image/jpeg" && result.size <= maxPhotoBytes) {
+        let score = 0;
+        try {score = imageQuality(image);} catch { /* Scoring must never block the upload. */ }
+        return {blob:result, id:crypto.randomUUID(), score, preview:URL.createObjectURL(result)};
       }
     }
     throw new Error("unsupported");
   } finally {
-    URL.revokeObjectURL(blobUrl);
+    release();
   }
 }
 
@@ -100,10 +124,11 @@ export default function UploadForm({signedIn}: {signedIn:boolean}) {
   }
 
   async function pick(event: ChangeEvent<HTMLInputElement>) {
-    const chosen = Array.from(event.currentTarget.files ?? []);
-    event.currentTarget.value = "";
+    const input = event.currentTarget;
+    const chosen = Array.from(input.files ?? []);
     if (!chosen.length) return;
     if (chosen.length + photos.length > maxPhotoCount) {
+      input.value = "";
       setError(`Choose up to ${maxPhotoCount} photos total.`);
       return;
     }
@@ -114,9 +139,11 @@ export default function UploadForm({signedIn}: {signedIn:boolean}) {
       setWorking(`Preparing photo ${i+1} of ${chosen.length}…`);
       try { added.push(await prep(file)); } catch { bad++; }
     }
+    // Keep the picker selection alive until all iOS file handles have been read.
+    input.value = "";
     setPhotos(items => manualCover ? [...items, ...added] : [...items, ...added].sort((a,b) => b.score-a.score));
     setWorking("");
-    if (bad) setError(`${bad} photo${bad === 1 ? "" : "s"} couldn’t open. Try a JPEG or PNG copy.`);
+    if (bad) setError(`${bad} photo${bad === 1 ? "" : "s"} couldn’t open. Try selecting the originals individually.`);
   }
 
   async function publish(event: FormEvent<HTMLFormElement>) {
@@ -124,7 +151,7 @@ export default function UploadForm({signedIn}: {signedIn:boolean}) {
     if (working || published) return;
     if (!photos.length) { setError("Choose at least one photo before publishing."); return; }
     const form = new FormData(event.currentTarget);
-    photos.forEach((photo, index) => form.append("photos", photo.blob, `photo-${index+1}.webp`));
+    photos.forEach((photo, index) => form.append("photos", photo.blob, `photo-${index+1}.${photo.blob.type === "image/jpeg" ? "jpg" : "webp"}`));
     setError("");
     setWorking("Publishing photos and listing…");
     try {
