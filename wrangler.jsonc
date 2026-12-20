@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "renters-club-free",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "assets": {"directory": ".open-next/assets", "binding": "ASSETS"},
+  "d1_databases": [
+    {"binding": "RENTALS_DB", "database_name": "renters-club", "database_id": "00000000-0000-4000-8000-000000000001", "migrations_dir": "migrations"}
+  ]
+}

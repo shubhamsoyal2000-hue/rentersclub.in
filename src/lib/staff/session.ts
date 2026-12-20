@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { rentersDB } from "@/lib/renters-db";
 
 export const staffCookie = "rc_staff";
 export const staffSessionAge = 30 * 24 * 60 * 60;
@@ -11,7 +12,7 @@ function key() {
 }
 
 export function staffIsConfigured() {
-  return Boolean(key() && process.env.BLOB_READ_WRITE_TOKEN);
+  return Boolean(key() && rentersDB());
 }
 
 function same(left: string, right: string) {

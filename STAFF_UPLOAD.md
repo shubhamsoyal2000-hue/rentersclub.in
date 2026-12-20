@@ -1,49 +1,50 @@
-# Renters Club staff uploads
+# Renters Club staff on Cloudflare Free
 
-Open `/staff/upload` on the existing Renters Club site. On a phone, staff can select
-up to 12 photos in one pass, change the suggested cover, fill public listing details,
-and publish explicitly. The browser prepares files locally; the server checks and
-re-encodes them. The secret key never goes into client code. The secure same-site
-cookie remembers an ordinary browser for 30 days and Sign out clears that browser.
-Rotating the staff key revokes all sessions. Don't reuse any account password.
+**No paid services are required for this design.** Keep the account on Workers
+Free. The site, photos, rental records and optional cover-test counts use Workers
+and a single D1 database. No Vercel Blob, R2, Redis, or paid image optimizer.
+Do not add billing or start a paid trial for the preview.
 
-## Production setup
+## First test deployment (owner's existing or new Free Cloudflare account)
 
-- Connect the existing Renters Club **public** Blob store and enable its
-  `BLOB_READ_WRITE_TOKEN` on the Renters Club Vercel project. Keep it server-only.
-  Avoid using a production storage token on arbitrary preview deployments. For
-  integration tests use a separate empty test store rather than publish demo stock.
-- Set `RC_STAFF_ORIGIN=https://rentersclub.in` in production to match the canonical site.
-- Set a private, high-entropy `RC_STAFF_ACCESS_KEY` (43–86 characters using only
-  letters, digits, hyphen and underscore) in Vercel production settings. Use a password
-  manager or a secure setup process; never commit it or send it in chat. Share access
-  only with staff who may publish public listings.
-- Leave `NEXT_PUBLIC_RENTAL_LISTINGS_ENABLED` false. Fresh publications are
-  discovered under `fresh-v1/records/`, not through the disabled legacy feed.
-- Redeploy. Open `/staff/upload` and verify signed-out clients cannot publish.
-  Select actual, cleared photos, check the suggested cover and publish only approved
-  fresh inventory. Use a neighborhood/block, not the exact address or pin.
+1. Create an empty Free D1 database, give it the Renters Club name, and replace the
+   placeholder database ID in wrangler.jsonc with the new database ID.
+2. Apply migrations through Wrangler to that new database only. No seed data, no
+   legacy import. Set the secret RC_STAFF_ACCESS_KEY in Cloudflare (a fresh
+   password-manager generated 43+ character base64url key), never in Git or chat.
+3. Set RC_STAFF_ORIGIN to the exact encrypted workers.dev preview origin.
+   Set RC_COVER_EXPERIMENTS=true only when ready to collect anonymous cover counts.
+   Build with NEXT_PUBLIC_RENTAL_LISTINGS_ENABLED=false and the confirmed business
+   WhatsApp number. Deploy to the temporary workers.dev address first.
+4. Check mobile upload, sign-in after refresh, 12-photo uploads, gallery, list/detail
+   links and cover events. Check actual CPU and free quota use on the dashboard.
+   Unpublish test data before a production switch. No custom DNS change until the
+   preview passes and the owner approves the exact switch; preserve mail/DNS records.
 
-## Optional cover-photo experiments
+Free D1 limits include 500 MB per database, 5 GB per account, and daily query quotas.
+If free usage is exhausted, service may pause or reject requests until reset. This is
+safer than enabling overage billing. This is low-volume launch storage, not a bulk
+photo archive. When larger scale is necessary, review storage alternatives with the
+owner; never create a paid resource without approval.
 
-The automatic suggestion prioritizes a clear, well-exposed, landscape composition;
-it's not an AI judgment of the room. The uploader can choose a different cover.
-Once staff confirms a shortlist, the first two photos are A and B. Set
-`RC_COVER_EXPERIMENTS=true`, `UPSTASH_REDIS_REST_URL` and
-`UPSTASH_REDIS_REST_TOKEN` (server-only) before publishing new records to start
-tracking from their first day. With analytics off, everyone sees the default cover.
+## Local proof
 
-A browser tab gets a random 50/50 version per property, retained in session storage.
-A view counts when 50% of the card is visible for 500 ms, or when the viewer clicks.
-A click means opening the listing from that card. Deduplication uses a random
-per-property tab key that expires within a day; no contact or address details are
-sent to the analytics store. Counts expire from individual keys, not totals.
-The test stops after 28 days. Require 250 qualifying views in each group and at least
-20 clicks overall, and only switch on a two-proportion z statistic above 1.96.
-Otherwise retain the original without calling a winner. These are directional site
-metrics, not a measure of views or enquiries outside Renters Club. Browse data is
-not used to alter rent, availability, or ordering.
+Node 22+ recommended. Use npm ci, then run:
+```sh
+NEXT_PUBLIC_RENTAL_LISTINGS_ENABLED=false npx opennextjs-cloudflare build
+npx wrangler deploy --dry-run --outdir /tmp/rentersclub-cf-dry-run
+cp /tmp/rentersclub-cf-dry-run/worker.js .open-next/test-bundle.js
+node tests/cloudflare-free.mjs
+node tests/cover-metrics.mjs
+```
+The test uses only synthetic pictures and an in-memory test database. It checks a
+30-day signed-in cookie, rejecting unauthenticated publishing, publishing 12 WebP
+photos atomically with a listing, exact saved image bytes, filters, and deduplicated
+A/B counts. It does not log secrets or touch the live site. A deployed preview is
+needed to measure actual production Worker CPU limits.
 
-Staff uploads do not transfer photos from ChatGPT. If you previously sent photos
-to the Dot, select the actual images on-device rather than reusing a browser action
-that is still waiting for permission.
+The uploader proposes a cover based on exposure, clarity and framing, with a manual
+override. Optional A/B tests use two pictures, 28 days and at least 250 views per
+version. The winner changes only with sufficient data. A browser tab's random
+property-specific assignment is the only visitor identifier stored. Availability
+and lease details are independent of cover choice.

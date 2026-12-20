@@ -12,7 +12,7 @@ import PropertyCard from "@/components/PropertyCard";
 import PropertyCodeSearch from "@/components/PropertyCodeSearch";
 import type { Property } from "@/lib/types";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 const categories = [
   { type: "1RK", description: "Compact studios" },

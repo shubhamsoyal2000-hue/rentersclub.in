@@ -5,7 +5,8 @@
   "installCommand": "npm install",
   "git": {
     "deploymentEnabled": {
-      "staff-photo-uploader": false
+      "staff-photo-uploader": false,
+      "cloudflare-free-preview": false
     }
   }
 }
