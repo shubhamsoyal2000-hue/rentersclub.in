@@ -1,3 +1,4 @@
+import { searchEnquiry } from "@/lib/campaigns";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import Navbar from "@/components/Navbar";
@@ -26,6 +27,7 @@ interface SearchParams {
   min_rent?: string;
   max_rent?: string;
   page?: string;
+  utm_source?: string;
 }
 
 const PAGE_SIZE = 12;
@@ -140,7 +142,7 @@ export default async function PropertiesPage({
                   <p className="mt-1 text-sm text-slate-500">
                     {!showFilters ? "Tell us what you’re looking for on WhatsApp." : feedUnavailable ? "Ask us directly about available flats." : "Try adjusting your filters or ask us what’s available."}
                   </p>
-                  <a className="btn-secondary mt-4 rounded-full" href={whatsappLink("Hi Renters Club! Can you help me find a flat in Sushant Lok Phase 1?")} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
+                  <a className="btn-secondary mt-4 rounded-full" href={whatsappLink(searchEnquiry({ ...params }))} target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>
                 </div>
               ) : (
                 <>

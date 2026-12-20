@@ -55,7 +55,7 @@ export default async function LeadPage() {
         </LeadForm>}
       </div>}
       {signedIn && <div className="my-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-4"><Link href="/staff/upload" className="underline">Open photo uploader</Link><Link href="/staff/sourcing" className="underline">Contact intake</Link></div>
+        <div className="flex flex-wrap gap-4"><Link href="/staff/upload" className="underline">Open photo uploader</Link><Link href="/staff/sourcing" className="underline">Contact intake</Link><Link href="/staff/campaigns" className="underline">Listing campaigns</Link></div>
         <LeadForm route="/api/staff/session" method="DELETE"><button type="submit" className={button}>Sign out</button></LeadForm>
       </div>}
       {signedIn && !storageReady && <p className="mt-6 rounded-xl border bg-white p-4">The inbox is unavailable. Check that the private-leads migration has been applied.</p>}
