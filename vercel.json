@@ -6,7 +6,8 @@
   "git": {
     "deploymentEnabled": {
       "staff-photo-uploader": false,
-      "cloudflare-free-preview": false
+      "cloudflare-free-preview": false,
+      "private-lead-inbox": false
     }
   }
 }

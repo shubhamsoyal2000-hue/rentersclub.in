@@ -161,7 +161,7 @@ export default function UploadForm({signedIn}: {signedIn:boolean}) {
   </div>;
 
   return <form onSubmit={publish} className="mt-6 space-y-4">
-    <div className="flex justify-end"><button type="button" disabled={Boolean(working)} className="min-h-11 px-2 text-sm underline" onClick={signOut}>Sign out</button></div>
+    <div className="flex items-center justify-between"><a href="/staff/leads" className="text-sm underline">Open private lead inbox</a><button type="button" disabled={Boolean(working)} className="min-h-11 px-2 text-sm underline" onClick={signOut}>Sign out</button></div>
     <section className={box}>
       <h2 className="text-xl font-semibold">1. Photos</h2>
       <p className="mt-1 text-sm text-[#546255]">Pick up to 12 at once. We suggest a clear cover; you can change it. Photos stay here until you publish.</p>
