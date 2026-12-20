@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {cleanDraftFields,decodeDraftLink} from "../src/lib/staff/draft.ts";
+const make=(value)=>"#draft="+Buffer.from(JSON.stringify(value)).toString("base64url");
+const sample={version:1,id:"draft-fixture-1",fields:{title:"Fully furnished studio",location:"Block C",rent:"16000",deposit:"16000",electricity:"₹10 per unit",floor:"should not be assigned","floor / lift":"Second floor, no lift",type:"1RK",password:"secret",parking:"Yes",balcony:"No",listing_id:"not submitted"}};
+assert.deepEqual(decodeDraftLink(make(sample)),{id:"draft-fixture-1",fields:{title:"Fully furnished studio",location:"Block C",rent:"16000",deposit:"16000",electricity:"₹10 per unit","floor / lift":"Second floor, no lift",type:"1RK",parking:"Yes",balcony:"No"}});
+assert.equal(decodeDraftLink(make({version:2,id:"draft-fixture-1",fields:{rent:"1"}})),null);
+assert.equal(decodeDraftLink(make({version:1,id:" bad ",fields:{rent:"1"}})),null);
+assert.equal(decodeDraftLink("#draft=baddata!"),null);
+assert.deepEqual(cleanDraftFields({rent:"1e6",balcony:"yes",amenities:"a\nb"},true),{});
+console.log("Draft links only populate safe field names, handle rupees, and reject malformed payloads.");
