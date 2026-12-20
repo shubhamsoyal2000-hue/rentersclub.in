@@ -33,7 +33,12 @@ reasoning and image-reading layer. The staff portal is the source of truth.
   no external API or new service. Responses are private and not indexed.
 - Validate locally: Node 24+ `node tests/sourcing-intake.mjs` and
   `node tests/sourcing-route.mjs` (route with mocked Next/Cloudflare plumbing).
-- Before releasing, build the full Cloudflare worker and run the existing
-  private-leads test, then verify /staff/sourcing rejects anonymous access,
-  batch creation and duplicate skips, consent updates, and privacy on an
-  isolated D1 database. Release only after approval.
+- Build the full Worker using a placeholder D1 ID (never deploy it), and bundle
+  with `wrangler deploy --dry-run`. Copy its worker.js to .open-next/test-bundle.js.
+  Run `node tests/sourcing-worker.mjs` and `node tests/private-leads.mjs` against
+  isolated Miniflare D1 databases. Full local Worker build and both tests passed
+  for this branch. They verify anonymous access, batch creation, duplicate skips,
+  consent updates, private contact isolation and no public listing creation.
+- Release only after approval. Apply migration 0003 to the correct live D1
+  database before publishing the reviewed Worker, then verify staff access and
+  existing public listings without creating fictitious real-world leads.
