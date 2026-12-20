@@ -14,9 +14,6 @@ import {
   ArrowLeft,
   ShieldCheck,
   AlertCircle,
-  Bed,
-  Bath,
-  Sofa,
 } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -73,25 +70,45 @@ export default async function PropertyDetailPage({
   if (!property) notFound();
 
   const photos = property.photos ?? [];
-
-  
+  const rent = property.rent.toLocaleString("en-IN");
+  const deposit = property.deposit.toLocaleString("en-IN");
+  const brokerage = (property.rent / 2).toLocaleString("en-IN");
+  const canEnquire = !property.is_rented;
 
   return (
     <>
       <Navbar />
       <main className="min-h-screen bg-slate-50">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-5xl px-4 pb-8 pt-4 sm:px-6 sm:pt-8 lg:px-8">
           <Link
             href="/properties"
-            className="mb-6 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 transition-colors"
+            className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to listings
           </Link>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <header className="mb-4 min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span className={property.is_rented ? "rounded-full bg-slate-100 px-3 py-1 text-slate-700" : "rounded-full bg-emerald-100 px-3 py-1 text-emerald-900"}>{property.is_rented ? "Currently rented" : property.availability}</span>
+              <span className="break-all text-slate-500">{property.property_id}</span>
+            </div>
+            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="break-words text-2xl font-bold leading-tight text-slate-900 sm:text-3xl">{property.title}</h1>
+                <p className="mt-1.5 flex items-start gap-1.5 break-words text-sm text-slate-600"><MapPin aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-900" /><span className="min-w-0">{property.approximate_location}</span></p>
+                <p className="mt-1.5 text-sm text-slate-600">{property.property_type === "1RK" ? "1RK studio" : property.property_type} · {property.furnishing_status}</p>
+              </div>
+              <p className="shrink-0 text-xl font-bold text-emerald-950">₹{rent}<span className="ml-1 text-sm font-medium text-slate-600">/ month</span></p>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-slate-100 pt-3 text-sm lg:hidden">
+              <span><strong>₹{deposit}</strong> deposit</span>
+              <span><strong>₹{brokerage}</strong> brokerage on closure</span>
+            </div>
+          </header>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3">
             {/* ── LEFT COLUMN ──────────────────────────────────────── */}
-            <div className="lg:col-span-2 space-y-5">
+            <div className="min-w-0 space-y-5 lg:col-span-2">
 
               {/* Photo gallery */}
               <PhotoGallery photos={photos} title={property.title} />
@@ -101,7 +118,7 @@ export default async function PropertyDetailPage({
                 <h2 className="mb-4 font-semibold text-slate-900">
                   Property Details
                 </h2>
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {[
                     { label: "Property Type", value: property.property_type },
                     {
@@ -130,12 +147,12 @@ export default async function PropertyDetailPage({
                   ].map((d) => (
                     <div key={d.label}>
                       <dt className="text-xs text-slate-500">{d.label}</dt>
-                      <dd className="mt-0.5 text-sm font-medium text-slate-900">
+                      <dd className="mt-0.5 break-words text-sm font-medium text-slate-900">
                         {d.value}
                       </dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               </div>
 
               {/* Amenities */}
@@ -180,49 +197,7 @@ export default async function PropertyDetailPage({
             </div>
 
             {/* ── RIGHT COLUMN ─────────────────────────────────────── */}
-            <div className="space-y-4">
-
-              {/* Title & code */}
-              <div className="card p-5">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="rounded-lg bg-blue-50 border border-blue-100 px-2.5 py-1 text-xs font-mono font-semibold text-emerald-900">
-                    {property.property_id}
-                  </span>
-                  
-                </div>
-                <h1 className="text-xl font-bold text-slate-900 leading-snug">
-                  {property.title}
-                </h1>
-                <div className="flex items-center gap-1.5 mt-2 text-sm text-slate-500">
-                  <MapPin className="h-3.5 w-3.5 shrink-0" />
-                  {property.approximate_location}
-                </div>
-                <div className="mt-3 flex items-center gap-3 text-xs text-slate-500">
-                  <span className="flex items-center gap-1">
-                    <Bed className="h-3.5 w-3.5" />
-                    {property.bedrooms} Bed
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Bath className="h-3.5 w-3.5" />
-                    {property.bathrooms} Bath
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Sofa className="h-3.5 w-3.5" />
-                    {property.furnishing_status}
-                  </span>
-                </div>
-                <div className="mt-3">
-                  {property.is_rented ? (
-                    <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                      Currently Rented
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-                      {property.availability}
-                    </span>
-                  )}
-                </div>
-              </div>
+            <div className="min-w-0 space-y-4">
 
               {/* Pricing */}
               <div className="card p-5">
@@ -267,11 +242,11 @@ export default async function PropertyDetailPage({
               {/* Actions */}
               {!property.is_rented && (
                 <div className="space-y-3">
-                  <WhatsAppButton
+                  <div className="hidden lg:block"><WhatsAppButton
                     propertyId={property.property_id}
                     propertyTitle={property.title}
                     phoneNumber={businessNumber}
-                  />
+                  /></div>
                   <SaveButton propertyId={property.id} />
                 </div>
               )}
@@ -291,7 +266,13 @@ export default async function PropertyDetailPage({
           </div>
         </div>
       </main>
-      <Footer />
+      <div className={canEnquire ? "pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] lg:pb-0" : undefined}><Footer /></div>
+      {canEnquire && (
+        <aside aria-label="Book a property visit" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)] lg:hidden">
+          <p className="mb-1 text-center text-xs font-medium text-slate-600">Free visit · No booking fee</p>
+          <WhatsAppButton propertyId={property.property_id} propertyTitle={property.title} phoneNumber={businessNumber} />
+        </aside>
+      )}
     </>
   );
 }

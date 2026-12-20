@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs && opennextjs-cloudflare build --config wrangler.production.local.json",
+    "deploy:cloudflare": "wrangler deploy --config wrangler.production.local.json"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

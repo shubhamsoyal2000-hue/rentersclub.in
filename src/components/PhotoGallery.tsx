@@ -14,7 +14,7 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
 
   if (photos.length === 0) {
     return (
-      <div className="card overflow-hidden">
+      <div className="card min-w-0 max-w-full overflow-hidden">
         <div className="flex h-72 sm:h-96 items-center justify-center bg-slate-100">
           <span className="text-slate-400 text-sm">No photos available</span>
         </div>
@@ -23,13 +23,13 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
   }
 
   return (
-    <div className="card overflow-hidden">
-      <div className="relative h-72 sm:h-96 bg-slate-100">
+    <div className="card min-w-0 max-w-full overflow-hidden">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 sm:aspect-auto sm:h-96">
         <Image
           src={photos[index]}
           alt={`${title} — photo ${index + 1}`}
           fill
-          className="object-cover"
+          className="object-contain lg:object-cover"
           sizes="(max-width: 1024px) 100vw, 66vw"
           priority={index === 0}
         />
@@ -37,14 +37,14 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
           <>
             <button
               onClick={() => setIndex((i) => (i === 0 ? photos.length - 1 : i - 1))}
-              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+              className="absolute left-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
               aria-label="Previous photo"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               onClick={() => setIndex((i) => (i === photos.length - 1 ? 0 : i + 1))}
-              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
               aria-label="Next photo"
             >
               <ChevronRight className="h-5 w-5" />
@@ -57,7 +57,7 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
       </div>
 
       {photos.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto p-3">
+        <div role="group" aria-label="Property photo thumbnails" className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain p-2.5 sm:p-3">
           {photos.map((photo, idx) => (
             <button
               key={idx}
@@ -66,10 +66,11 @@ export default function PhotoGallery({ photos, title }: PhotoGalleryProps) {
                 idx === index ? "border-blue-700" : "border-transparent opacity-70 hover:opacity-100"
               }`}
               aria-label={`View photo ${idx + 1}`}
+              aria-pressed={idx === index}
             >
               <Image
                 src={photo}
-                alt={`Thumbnail ${idx + 1}`}
+                alt=""
                 fill
                 className="object-cover"
                 sizes="80px"

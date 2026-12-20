@@ -123,7 +123,7 @@ export default async function PropertiesPage({
             </aside>}
 
             {/* Results */}
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="mb-4 flex items-center justify-between">
                 <p className="text-sm text-slate-500">
                   {!showFilters ? "New inventory" : feedUnavailable ? "Availability not loaded" : `${count ?? 0} propert${(count ?? 0) === 1 ? "y" : "ies"} found`}
@@ -152,7 +152,7 @@ export default async function PropertiesPage({
 
                   {/* Pagination */}
                   {totalPages > 1 && (
-                    <div className="mt-8 flex items-center justify-center gap-2">
+                    <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                         (p) => {
                           const newParams = new URLSearchParams();

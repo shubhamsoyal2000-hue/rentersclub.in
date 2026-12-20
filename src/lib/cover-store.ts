@@ -11,12 +11,12 @@ function enabled() {
 export function experimentOpen(p: Property) {
   const now = Date.now();
   const start = Date.parse(p.created_at);
-  return Boolean(enabled() && p.photos.length >= 2 && now >= start && now < start + coverExperimentLength && !p.is_rented);
+  return Boolean(enabled() && !p.cover_test_paused && p.photos.length >= 2 && now >= start && now < start + coverExperimentLength && !p.is_rented);
 }
 
 export const coverForProperty = cache(async (p: Property): Promise<{testing:boolean;winner:0|1}> => {
   const db = enabled();
-  if (!db || p.photos.length < 2 || !p.id.startsWith("rc-") || p.is_rented) return {testing:false,winner:0};
+  if (!db || p.cover_test_paused || p.photos.length < 2 || !p.id.startsWith("rc-") || p.is_rented) return {testing:false,winner:0};
   if (experimentOpen(p)) return {testing:true,winner:0};
   try {
     const raw = await db.prepare("SELECT arm, COUNT(*) AS views, SUM(clicked) AS clicks FROM cover_activity WHERE listing_id = ? GROUP BY arm")

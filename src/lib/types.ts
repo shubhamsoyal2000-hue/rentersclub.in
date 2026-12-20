@@ -17,6 +17,8 @@ export interface Property {
   landmark: string | null;
   amenities: string[];
   photos: string[];
+  /** Preserve the selected lead photo when a previous experiment no longer applies. */
+  cover_test_paused?: boolean;
   availability: AvailabilityStatus;
   is_rented: boolean;
   rental_terms?: { floor: string; balcony: string; parking: string; lock_in: string; electricity: string; management: string };

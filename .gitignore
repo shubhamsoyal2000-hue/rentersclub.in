@@ -35,3 +35,6 @@ yarn-error.log*
 /.open-next/
 /.wrangler/
 /.dev.vars*
+
+# Generated release config (D1 binding filled in at build time)
+/wrangler.production.local.json
