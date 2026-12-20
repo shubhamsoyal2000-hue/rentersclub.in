@@ -8,7 +8,8 @@
       "staff-photo-uploader": false,
       "cloudflare-free-preview": false,
       "private-lead-inbox": false,
-      "iphone-photo-fix": false
+      "iphone-photo-fix": false,
+      "chat-prefilled-drafts": false
     }
   }
 }
