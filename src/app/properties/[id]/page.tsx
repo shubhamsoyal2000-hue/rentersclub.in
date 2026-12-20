@@ -1,3 +1,4 @@
+import { campaignTag } from "@/lib/campaigns";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -59,8 +60,9 @@ export async function generateMetadata({
 }
 
 export default async function PropertyDetailPage({
-  params,
+  params, searchParams,
 }: {
+  searchParams: Promise<{ utm_source?: string | string[] }>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
@@ -73,6 +75,7 @@ export default async function PropertyDetailPage({
   const rent = property.rent.toLocaleString("en-IN");
   const deposit = property.deposit.toLocaleString("en-IN");
   const brokerage = (property.rent / 2).toLocaleString("en-IN");
+  const tag = campaignTag((await searchParams).utm_source);
   const canEnquire = !property.is_rented;
 
   return (
@@ -245,7 +248,7 @@ export default async function PropertyDetailPage({
                   <div className="hidden lg:block"><WhatsAppButton
                     propertyId={property.property_id}
                     propertyTitle={property.title}
-                    phoneNumber={businessNumber}
+                    phoneNumber={businessNumber} campaign={tag}
                   /></div>
                   <SaveButton propertyId={property.id} />
                 </div>
@@ -270,7 +273,7 @@ export default async function PropertyDetailPage({
       {canEnquire && (
         <aside aria-label="Book a property visit" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)] lg:hidden">
           <p className="mb-1 text-center text-xs font-medium text-slate-600">Free visit · No booking fee</p>
-          <WhatsAppButton propertyId={property.property_id} propertyTitle={property.title} phoneNumber={businessNumber} />
+          <WhatsAppButton propertyId={property.property_id} propertyTitle={property.title} phoneNumber={businessNumber} campaign={tag} />
         </aside>
       )}
     </>
