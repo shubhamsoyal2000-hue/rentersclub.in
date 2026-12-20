@@ -1,5 +1,7 @@
 "use client";
 
+import GoogleStaffButton from "@/components/GoogleStaffButton";
+
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { maxPhotoBytes, maxPhotoCount } from "@/lib/staff/fields";
 import { cleanDraftFields, decodeDraftLink, readDraft, saveDraft } from "@/lib/staff/draft";
@@ -85,7 +87,7 @@ async function prep(file: File): Promise<Photo> {
   }
 }
 
-export default function UploadForm({signedIn}: {signedIn:boolean}) {
+export default function UploadForm({signedIn, showGoogle, showKey}: {signedIn:boolean; showGoogle:boolean; showKey:boolean}) {
   const [authed, setAuthed] = useState(signedIn);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [manualCover, setManualCover] = useState(false);
@@ -260,11 +262,14 @@ export default function UploadForm({signedIn}: {signedIn:boolean}) {
 
   const feedback = <div role={error ? "alert" : "status"} aria-live="polite" className={error ? "mt-3 text-sm font-medium text-red-800" : "mt-3 text-sm"}>{error || working}</div>;
 
-  if (!authed) return <form onSubmit={signIn} className={`${box} mt-6`}>
+  if (!authed) return <div className={`${box} mt-6`}>
+    {showGoogle && <GoogleStaffButton destination="upload" />}
+    {showKey && <form onSubmit={signIn} className={showGoogle ? "mt-5 border-t pt-4" : undefined}>
     <label className="block text-sm font-semibold">Staff access key<input name="key" type="password" className={inputStyle} required autoComplete="current-password" spellCheck={false} autoCapitalize="none"/></label>
     <p className="mt-2 text-sm text-[#546255]">On this browser, you’ll stay signed in for up to 30 days.</p>
     <button disabled={Boolean(working)} className="btn-primary mt-4 min-h-11">Sign in</button>{feedback}
-  </form>;
+    </form>}
+  </div>;
 
   if (published) return <div className={`${box} mt-6`}>
     <h2 className="text-2xl font-semibold">Listing published</h2>

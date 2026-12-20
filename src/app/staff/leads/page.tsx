@@ -1,9 +1,11 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { rentersDB } from "@/lib/renters-db";
-import { checkStaffSession, staffCookie, staffIsConfigured } from "@/lib/staff/session";
+import { checkStaffSession, staffCookie, staffIsConfigured, staffKeyEnabled } from "@/lib/staff/session";
 import { freshness, leadAreas, leadChannels, leadStatuses, leadTypes, type Lead } from "@/lib/staff/leads";
+import { googleConfig } from "@/lib/staff/google";
+import GoogleStaffButton from "@/components/GoogleStaffButton";
 import LeadForm from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,8 @@ const displayDate = (v:string) => v ? dateOnly.format(new Date(v+"T00:00:00Z")) 
 
 export default async function LeadPage() {
   const ready = staffIsConfigured();
+  const google = googleConfig();
+  const showGoogle = Boolean(google && (await headers()).get("host") === new URL(google.origin).host);
   const signedIn = ready && checkStaffSession((await cookies()).get(staffCookie)?.value);
   let leads: Lead[] = [];
   let storageReady = false;
@@ -43,11 +47,12 @@ export default async function LeadPage() {
       <p className="mt-2 text-sm">Gurgaon · Sushant Lok Phase 1 and Sector 43 first; Sector 52 for expansion.</p>
       {!ready && <p className="mt-6 rounded-2xl border bg-white p-4">Staff access isn’t set up here yet.</p>}
       {ready && !signedIn && <div className="mt-6 rounded-2xl border bg-white p-4">
-        <LeadForm route="/api/staff/session">
+        {showGoogle && <GoogleStaffButton destination="leads" />}
+        {staffKeyEnabled() && <LeadForm route="/api/staff/session">
           <label className="block">Staff access key<input type="password" name="key" required autoComplete="current-password" className={input}/></label>
           <p className="my-3 text-sm">Sign in once per browser for up to 30 days. This also signs you in to the photo uploader.</p>
           <button type="submit" className={button}>Sign in</button>
-        </LeadForm>
+        </LeadForm>}
       </div>}
       {signedIn && <div className="my-5 flex flex-wrap items-center justify-between gap-3">
         <Link href="/staff/upload" className="underline">Open photo uploader</Link>

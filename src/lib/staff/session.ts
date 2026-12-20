@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
+import { googleConfig } from "@/lib/staff/google";
 import { rentersDB } from "@/lib/renters-db";
 
 export const staffCookie = "rc_staff";
@@ -11,8 +12,12 @@ function key() {
   return /^[A-Za-z0-9_-]{43,86}$/.test(value) ? value : null;
 }
 
+export function staffKeyEnabled() {
+  return process.env.RC_STAFF_KEY_DISABLED !== "true";
+}
+
 export function staffIsConfigured() {
-  return Boolean(key() && rentersDB());
+  return Boolean(key() && rentersDB() && (staffKeyEnabled() || googleConfig()));
 }
 
 function same(left: string, right: string) {
@@ -21,26 +26,33 @@ function same(left: string, right: string) {
 
 export function checkStaffKey(candidate: string) {
   const secret = key();
-  return !!secret && candidate.length <= 86 && same(candidate, secret);
+  return staffKeyEnabled() && !!secret && candidate.length <= 86 && same(candidate, secret);
 }
 
-function sign(expiry: string, secret: string) {
+function sign(expiry: string, secret: string, method: "key"|"google") {
+  if (method === "google") {
+    const config=googleConfig();
+    if (!config) throw Error("Google sign-in unavailable");
+    return createHmac("sha256", secret).update(`renters-club:google-session:v1:${expiry}:${config.id}:${config.email}`).digest("base64url");
+  }
   return createHmac("sha256", secret).update(`renters-club:staff-session:v1:${expiry}`).digest("base64url");
 }
 
-export function createStaffSession() {
+export function createStaffSession(method: "key"|"google" = "key") {
   const secret = key();
   if (!secret) throw new Error("Staff access is not configured.");
   const expiry = String(Math.floor(Date.now() / 1000) + staffSessionAge);
-  return `${expiry}.${sign(expiry, secret)}`;
+  return `${method === "google" ? "g." : ""}${expiry}.${sign(expiry, secret, method)}`;
 }
 
 export function checkStaffSession(token: string | undefined) {
   const secret = key();
-  if (!secret || !token || !/^\d{10,13}\.[A-Za-z0-9_-]{43}$/.test(token)) return false;
-  const [expiry, signature] = token.split(".");
+  if (!secret || !token || !/^(g\.)?\d{10,13}\.[A-Za-z0-9_-]{43}$/.test(token)) return false;
+  const google=token.startsWith("g.");
+  if (google ? !googleConfig() : !staffKeyEnabled()) return false;
+  const [expiry, signature] = (google ? token.slice(2) : token).split(".");
   const now = Math.floor(Date.now() / 1000);
-  return Number(expiry) > now && Number(expiry) <= now + staffSessionAge && same(signature, sign(expiry, secret));
+  return Number(expiry) > now && Number(expiry) <= now + staffSessionAge && same(signature, sign(expiry, secret, google ? "google" : "key"));
 }
 
 export function sameStaffOrigin(request: NextRequest) {

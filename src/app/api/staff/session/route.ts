@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkStaffKey, createStaffSession, sameStaffOrigin, staffCookie, staffIsConfigured, staffSessionAge } from "@/lib/staff/session";
+import { checkStaffKey, createStaffSession, sameStaffOrigin, staffCookie, staffIsConfigured, staffKeyEnabled, staffSessionAge } from "@/lib/staff/session";
 
 export async function POST(request: NextRequest) {
   if (!sameStaffOrigin(request)) return NextResponse.json({error: "Open Renters Club first."}, {status:403});
   if (!staffIsConfigured()) return NextResponse.json({error:"Staff uploads are not configured yet."}, {status:503});
+  if (!staffKeyEnabled()) return NextResponse.json({error:"Use Google to sign in."}, {status:403});
   const size = Number(request.headers.get("content-length"));
   if (!size || size > 2048) return NextResponse.json({error:"Invalid sign-in request."}, {status:400});
   const form = await request.formData().catch(() => null);
