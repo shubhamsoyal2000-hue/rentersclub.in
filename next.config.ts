@@ -10,7 +10,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   images: {
+    unoptimized: true,
     remotePatterns: [
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/fresh-v1/photos/**", search: "" },
       {
         protocol: "https",
         hostname: "*.supabase.co",
