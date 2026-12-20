@@ -19,6 +19,7 @@ export interface Property {
   photos: string[];
   availability: AvailabilityStatus;
   is_rented: boolean;
+  rental_terms?: { floor: string; balcony: string; parking: string; lock_in: string; electricity: string; management: string };
   created_at: string;
   updated_at: string;
 }
