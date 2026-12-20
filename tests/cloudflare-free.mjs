@@ -3,6 +3,7 @@ import {randomBytes} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {Miniflare,convertV4MiniflareOptions} from "miniflare";
 import sharp from "sharp";
+import {cleanJpeg} from "../src/lib/staff/photo-bytes.ts";
 
 const host="https://rentersclub.test";
 const secret=randomBytes(32).toString("base64url");
@@ -42,17 +43,25 @@ try {
   const fields={title:"TEST ONLY sample 1RK",location:"Sample public area",rent:"16000",deposit:"16000",type:"1RK",furnishing:"Fully Furnished",availability:"Available",bathrooms:"1","floor / lift":"Second floor, no lift","lock-in":"6 months",balcony:"No",parking:"Yes",electricity:"₹10 per unit",amenities:"AC, Refrigerator"};
   for (const [name,value] of Object.entries(fields)) form.set(name,value);
   const picture=await sharp({create:{width:720,height:480,channels:3,background:"#738268"}}).webp().toBuffer();
-  for (let n=0;n<12;n++) form.append("photos",new Blob([picture],{type:"image/webp"}),"fixture.webp");
+  const jpeg = await sharp({create:{width:720,height:480,channels:3,background:"#967c67"}}).jpeg().toBuffer();
+  for (let n=0;n<12;n++) {
+    const webp=n%2===0;
+    form.append("photos",new Blob([webp?picture:jpeg],{type:webp?"image/webp":"image/jpeg"}),webp?"fixture.webp":"fixture.jpg");
+  }
   assert.equal((await req("/api/staff/publish",{method:"POST",headers:origin,body:form})).status,401);
   const published=await req("/api/staff/publish",{method:"POST",headers:{...origin,Cookie:cookie},body:form});
   assert.equal(published.status,201,await published.clone().text());
   const result=await published.json();
   const pid=result.path.split("/").pop();
   const listing=await (await req(result.path)).text();
-  for (const text of ["TEST ONLY sample 1RK","Second floor, no lift","₹10 per unit","/12.webp"]) assert.ok(listing.includes(text),text);
-  const media=await req(`/media/${pid}/12.webp`);
+  for (const text of ["TEST ONLY sample 1RK","Second floor, no lift","₹10 per unit","/12.jpg"]) assert.ok(listing.includes(text),text);
+  const media=await req(`/media/${pid}/1.webp`);
   assert.equal(media.headers.get("content-type"),"image/webp");
   assert.deepEqual(Buffer.from(await media.arrayBuffer()),picture);
+  const safari=await req(`/media/${pid}/12.jpg`);
+  assert.equal(safari.headers.get("content-type"),"image/jpeg");
+  assert.deepEqual(Buffer.from(await safari.arrayBuffer()),Buffer.from(cleanJpeg(Uint8Array.from(jpeg).buffer)));
+  assert.equal((await req(`/media/${pid}/12.webp`)).status,404);
   for(const [path,want] of [["/",true],["/properties?type=1RK",true],["/properties?type=2BHK",false]]) {
     assert.equal((await (await req(path)).text()).includes(result.path),want,path);
   }
