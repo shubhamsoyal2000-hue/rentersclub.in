@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {DatabaseSync} from "node:sqlite";
+import {normalizeIndianMobile,parseMobileBatch,resolveContactState,canPrepareOutreach,insertSourcingContacts} from "../src/lib/staff/sourcing.ts";
+
+assert.equal(normalizeIndianMobile("98765 43210"),"919876543210");
+assert.equal(normalizeIndianMobile("+91 (98765) 43210"),"919876543210");
+assert.equal(normalizeIndianMobile("00919876543210"),"919876543210");
+assert.equal(normalizeIndianMobile("09876543210"),"919876543210");
+for(const bad of ["1234567890","987654321","9876543210 ext 1","91987654321009","<script>9876543210</script>"]) assert.equal(normalizeIndianMobile(bad),null);
+assert.deepEqual(parseMobileBatch("9876543210\n+91 98765 43210, 8765432109"),{phones:["919876543210","918765432109"],duplicateInBatch:1});
+assert.throws(()=>parseMobileBatch("9876543210\n123"),/Check phone number 2/);
+assert.throws(()=>parseMobileBatch(Array(26).fill("9876543210").join("\n")),/Enter between/);
+assert.deepEqual(resolveContactState("owner","declined"),{status:"do not contact",permission:"declined"});
+assert.deepEqual(resolveContactState("do not contact","granted"),{status:"do not contact",permission:"declined"});
+assert.equal(canPrepareOutreach({status:"new",permission:"unknown"}),false);
+assert.equal(canPrepareOutreach({status:"owner",permission:"granted"}),true);
+assert.equal(canPrepareOutreach({status:"unavailable",permission:"granted"}),false);
+
+const db=new DatabaseSync(":memory:");
+db.exec(readFileSync(new URL("../migrations/0003_sourcing_contacts.sql",import.meta.url),"utf8"));
+const insert=db.prepare(insertSourcingContacts);
+const params={1:"To-Let board",2:"Sector 43",3:"synthetic fixture",4:"2026-01-01T00:00:00Z",5:JSON.stringify(["919876543210","918765432109"])};
+assert.equal(insert.all(params).length,2);
+assert.equal(insert.all(params).length,0);
+assert.equal(db.prepare("SELECT count(*) AS n FROM staff_sourcing_contacts").get().n,2);
+assert.equal(db.prepare("SELECT permission FROM staff_sourcing_contacts WHERE phone=?").get("919876543210").permission,"unknown");
+db.prepare("UPDATE staff_sourcing_contacts SET status='owner', permission='granted' WHERE phone=?").run("919876543210");
+assert.equal(insert.all(params).length,0);
+assert.equal(db.prepare("SELECT status FROM staff_sourcing_contacts WHERE phone=?").get("919876543210").status,"owner");
+assert.throws(()=>db.prepare("UPDATE staff_sourcing_contacts SET permission='declined' WHERE phone=?").run("919876543210"));
+assert.throws(()=>db.exec("INSERT INTO staff_sourcing_contacts(phone,source,created_at,updated_at) VALUES ('bad','To-Let board','test','test')"));
+db.close();
+console.log("Passed: Indian mobile normalization, deduplication, batch limits, opt-in controls, opt-out safety, private schema and preserving existing lead state.");
