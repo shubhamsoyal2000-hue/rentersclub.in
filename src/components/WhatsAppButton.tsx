@@ -6,15 +6,17 @@ interface WhatsAppButtonProps {
   propertyId: string;
   propertyTitle: string;
   phoneNumber: string;
+  campaign?: string;
 }
 
 export default function WhatsAppButton({
   propertyId,
   propertyTitle,
   phoneNumber,
+  campaign = "",
 }: WhatsAppButtonProps) {
   const message = encodeURIComponent(
-    `Hi, I'd like to schedule a visit for property ${propertyId} — ${propertyTitle}. Please let me know the available slots.`
+    `Hi, I'd like to schedule a visit for property ${propertyId} — ${propertyTitle}. Please let me know the available slots.${campaign}`
   );
 
   const href = `https://wa.me/${phoneNumber}?text=${message}`;
